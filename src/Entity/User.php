@@ -51,7 +51,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
-    paginationItemsPerPage: 5
+    paginationItemsPerPage: 50
 )]
 #[UniqueEntity('email', message: 'The email is already used')]
 #[ApiFilter(
@@ -126,6 +126,9 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
             $this->createdAt = new \DateTimeImmutable();
         }
     }
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['user:read'])]
+    private ?string $avatar = null;
 
     public function getId(): ?int
     {
@@ -135,6 +138,22 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
     public function getAge(): ?int
     {
         return $this->age;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getAvatar(): ?string
+    {
+        return $this->avatar;
+    }
+
+    /**
+     * @param string|null $avatar
+     */
+    public function setAvatar(?string $avatar): void
+    {
+        $this->avatar = $avatar;
     }
 
     public function setAge(?int $age): self

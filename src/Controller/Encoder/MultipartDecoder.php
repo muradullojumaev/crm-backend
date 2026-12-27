@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Controller\Encoder;
 
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -11,7 +9,7 @@ final class MultipartDecoder implements DecoderInterface
 {
     public const FORMAT = 'multipart';
 
-    public function __construct(private readonly RequestStack $requestStack)
+    public function __construct(private RequestStack $requestStack)
     {
     }
 
@@ -23,10 +21,21 @@ final class MultipartDecoder implements DecoderInterface
             return null;
         }
 
-        return array_map(static function (string $element) {
-                // Multipart form values will be encoded in JSON.
-                return json_decode($element, true, flags: \JSON_THROW_ON_ERROR);
-            }, $request->request->all()) + $request->files->all();
+        $decodedData = [];
+        foreach ($request->request->all() as $key => $element) {
+            if ($key === 'age') {
+                $decodedData[$key] = ($element === '' || $element === null) ? null : (int) $element;
+                continue;
+            }
+            if (!is_string($element) || is_numeric($element)) {
+                $decodedData[$key] = $element;
+                continue;
+            }
+            $decoded = json_decode($element, true);
+            $decodedData[$key] = json_last_error() === JSON_ERROR_NONE ? $decoded : $element;
+        }
+
+        return $decodedData + $request->files->all();
     }
 
     public function supportsDecoding(string $format): bool
@@ -34,6 +43,3 @@ final class MultipartDecoder implements DecoderInterface
         return self::FORMAT === $format;
     }
 }
-
-
-
