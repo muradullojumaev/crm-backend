@@ -28,22 +28,17 @@ class CreateUserController extends AbstractController
         if (str_contains($request->headers->get('Content-Type', ''), 'multipart/form-data')) {
             $email = $request->request->get('email');
             $password = $request->request->get('password');
-            $ageRaw = $request->request->get('age');
-            $age = ($ageRaw === null || $ageRaw === '') ? null : (int) $ageRaw;
             $phone = $request->request->get('phone');
-            $gender = $request->request->get('gender');
             $givenname = $request->request->get('givenname');
-            $familyname = $request->request->get('familyname');
+            $gender = $request->request->get('gender');
             $ismarried = filter_var($request->request->get('ismarried', false), FILTER_VALIDATE_BOOLEAN);
 
             $user = $this->userFactory->create(
                 $email,
                 $password,
-                $age,
                 $phone,
-                $gender,
                 $givenname,
-                $familyname,
+                $gender,
                 $ismarried
             );
             $this->validator->validate($user);
@@ -58,11 +53,9 @@ class CreateUserController extends AbstractController
             $user = $this->userFactory->create(
                 $data->getEmail(),
                 $data->getPassword(),
-                $data->getAge(),
                 $data->getPhone(),
-                $data->getGender(),
                 $data->getGivenname(),
-                $data->getFamilyname(),
+                $data->getGender(),
                 $data->isIsmarried()
             );
         }
@@ -87,10 +80,9 @@ class CreateUserController extends AbstractController
         return new JsonResponse([
             'id' => $user->getId(),
             'email' => $user->getEmail(),
-            'age' => $user->getAge(),
             'phone' => $user->getPhone(),
-            'gender' => $user->getGender(),
             'givenname' => $user->getGivenname(),
+            'gender' => $user->getGender(),
             'avatar' => $user->getAvatar(),
         ], 201);
     }

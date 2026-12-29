@@ -13,18 +13,17 @@ readonly class UserFactory
     public function __construct(private UserPasswordHasherInterface $passwordHasher)
     {
     }
-    public function create(string $email, string $password, int $age, string $phone, string $gender, string $givenname, string $familyname, bool $isMarried): User
+    public function create(string $email, string $password, ?string $phone = null, string $givenname = null, ?string $gender = male, bool $isMarried = false): User
     {
-        $user = new User($familyname, $isMarried);
+        $user = new User();
 
         $hashedPassword = $this->passwordHasher->hashPassword($user, $password);
 
         $user->setEmail($email);
         $user->setPassword($hashedPassword);
-        $user->setAge($age);
         $user->setPhone($phone);
-        $user->setGender($gender);
         $user->setGivenName($givenname);
+        $user->setGender($gender);
         $user->setCreatedAt(new DateTimeImmutable('now', new DateTimeZone('Asia/Tashkent')));
 
         return $user;

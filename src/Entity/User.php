@@ -106,9 +106,9 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     public function __construct(
         #[Groups(['user:read', 'user:write'])]
-        private string $familyname,
+        private ?string $familyname = null,
         #[Groups(['user:read', 'user:write'])]
-        private bool $ismarried
+        private bool $ismarried = false,
     ) {
     }
 
